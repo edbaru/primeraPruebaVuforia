@@ -10,7 +10,6 @@ public class JuegoSueloController : MonoBehaviour
      * Musica y efectos de sonido
      * Revisar la velocidad de caida de los objetos
      * Fin del juego con vidas
-     * Modelo 3D para objetos que caen y arma que dispara
      * Efectos visuales cuando se dispara y cuando golpea un objeto
      * Pullir menu inicio y hacer menu fin del juego
      */
@@ -19,6 +18,8 @@ public class JuegoSueloController : MonoBehaviour
     [SerializeField] TextMeshProUGUI textoVidas;
     [SerializeField] TextMeshProUGUI textoBalas;
     [SerializeField] TextMeshProUGUI textoPuntos;
+    [SerializeField] GameObject panelFinJuego;
+    [SerializeField] TextMeshProUGUI textoPuntosFinJuego;
     public bool juegoActivo = false;
     private float rangoSpawn = 1.0f;
     private float alturaBolaCae = 3f;
@@ -65,6 +66,13 @@ public class JuegoSueloController : MonoBehaviour
     {
         vidas--;
         textoVidas.text = "Vidas: " + vidas;
+        if(vidas <= 0)
+        {
+            juegoActivo = false;
+            StopAllCoroutines();
+            panelFinJuego.SetActive(true);
+            textoPuntosFinJuego.text = "Puntuacion: " + puntuacion;
+        }
     }
     public void ChoqueSueloAmigo()
     {
