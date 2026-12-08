@@ -17,10 +17,10 @@ EditorBuildSettings:
   - enabled: 0
     path: Assets/Scenes/SistemaSolarInfinito.unity
     guid: 009d251a17b6ab64d8ce6cdf92db1746
-  - enabled: 0
+  - enabled: 1
     path: Assets/Scenes/GroundPlane.unity
     guid: f97a5ffe2c3486f4496b9d6eaa2a1ac8
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/AR.unity
     guid: 58817fabc837be7428d03edee9406584
   m_configObjects:

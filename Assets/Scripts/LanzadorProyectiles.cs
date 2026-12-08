@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -7,8 +8,10 @@ public class LanzadorProyectiles : MonoBehaviour
     [SerializeField] GameObject prefabProyectil;
     [SerializeField] GameObject arma;
     [SerializeField] AudioSource sonidoDisparo;
-    [SerializeField] AudioSource sonidoRecarga;
+    [SerializeField] AudioSource audioSource;
+    [SerializeField] AudioClip[] sonidoRecarga;
     [SerializeField] Transform salidaDisparo;
+    [SerializeField] private ParticleSystem efectoDisparo;
     private Animator animator;
     private int balasActuales = 8;
     private bool intentandoRecargar = false;
@@ -21,6 +24,11 @@ public class LanzadorProyectiles : MonoBehaviour
 
     void Update()
     {
+        if (JuegoSueloController.instanciaJuego == null || !JuegoSueloController.instanciaJuego.juegoActivo)
+        {
+            return;
+        }
+
         Vector2 posicionPantalla;
 
         if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
@@ -35,20 +43,18 @@ public class LanzadorProyectiles : MonoBehaviour
                 Vector3 posicionSalida = salidaDisparo.position;
 
                 GameObject bala = Instantiate(prefabProyectil, posicionSalida, Quaternion.LookRotation(rayo.direction));
+                Instantiate(efectoDisparo, salidaDisparo.position, salidaDisparo.rotation);
 
                 Rigidbody rb = bala.GetComponent<Rigidbody>();
                 rb.AddForce(rayo.direction * 100, ForceMode.Impulse);
-                //sonidoDisparo.Play();
+                sonidoDisparo.Play();
                 BalaDisparada();
             }
             else
             {
                 if (intentandoRecargar == false)
                 {
-                    intentandoRecargar = true;
-                    Debug.Log(animator);
-                    animator.SetBool("intentandoRecargar", true);
-                    Invoke("RecargarBalas", 2f);
+                    StartCoroutine(RecargarBalas());
                 }
             }
         }
@@ -65,12 +71,32 @@ public class LanzadorProyectiles : MonoBehaviour
         ActualizaHUD?.Invoke(balasActuales);
     }
 
-    public void RecargarBalas()
+    IEnumerator RecargarBalas()
     {
-        //sonidoRecarga.Play();
+        // Evitar que se inicie otra recarga
+        intentandoRecargar = true;
+
+        // Bajar el arma
+        animator.SetBool("intentandoRecargar", true);
+
+        // Reproducir los cuatro sonidos consecutivamente
+        foreach (AudioClip clip in sonidoRecarga)
+        {
+            audioSource.PlayOneShot(clip);
+            yield return new WaitForSeconds(clip.length);
+        }
+
+        // Esperar 2 segundos adicionales
+        yield return new WaitForSeconds(2f);
+
+        // Recargar las balas
         balasActuales = 8;
         ActualizarHUD();
-        intentandoRecargar = false;
+
+        // Subir el arma
         animator.SetBool("intentandoRecargar", false);
+
+        // Permitir volver a recargar
+        intentandoRecargar = false;
     }
 }

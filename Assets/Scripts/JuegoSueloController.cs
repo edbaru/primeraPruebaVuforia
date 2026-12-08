@@ -7,11 +7,7 @@ public class JuegoSueloController : MonoBehaviour
 {
     /*
      * Cosas que faltan por hacer:
-     * Musica y efectos de sonido
-     * Revisar la velocidad de caida de los objetos
-     * Fin del juego con vidas
      * Efectos visuales cuando se dispara y cuando golpea un objeto
-     * Pullir menu inicio y hacer menu fin del juego
      */
     [SerializeField] GameObject prefabEnemigo;
     [SerializeField] GameObject prefabAmigo;
@@ -25,6 +21,7 @@ public class JuegoSueloController : MonoBehaviour
     private float alturaBolaCae = 3f;
     private int puntuacion = 0;
     private int vidas = 5;
+    private bool juegoTerminado;
     public static JuegoSueloController instanciaJuego;
 
     void Start()
@@ -42,7 +39,7 @@ public class JuegoSueloController : MonoBehaviour
 
     public void IniciaJuego()
     {
-        if (!juegoActivo)
+        if (!juegoActivo && !juegoTerminado)
         {
             juegoActivo = true;
             StartCoroutine(GenerarObjetos());
@@ -64,10 +61,16 @@ public class JuegoSueloController : MonoBehaviour
 
     public void ChoqueSueloEnemigo()
     {
+        if (juegoTerminado)
+        {
+            return;
+        }
+
         vidas--;
         textoVidas.text = "Vidas: " + vidas;
-        if(vidas <= 0)
+        if (vidas <= 0)
         {
+            juegoTerminado = true;
             juegoActivo = false;
             StopAllCoroutines();
             panelFinJuego.SetActive(true);
@@ -76,6 +79,11 @@ public class JuegoSueloController : MonoBehaviour
     }
     public void ChoqueSueloAmigo()
     {
+        if (juegoTerminado)
+        {
+            return;
+        }
+
         puntuacion++;
         textoPuntos.text = "Puntuacion: " + puntuacion;
     }
